@@ -35,7 +35,9 @@ const POW10 = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000,
   100000000, 1000000000, 10000000000, 100000000000, 1000000000000,
   10000000000000];
 
-const out = [];
+// Answers are concatenated onto one string: measured faster on the
+// 95k-line practice case than pushing onto an array and joining.
+let out = "";
 let i = 0;
 while (i < n) {
   let pos = 0;          // compact characters seen on this line
@@ -97,17 +99,17 @@ while (i < n) {
     // Skip the rest of the rejected line in one native search.
     const nl = buf.indexOf(10, i);
     i = nl === -1 ? n : nl + 1;
-    out.push(answer);
+    out += answer;
     continue;
   }
   if (pos < 15) {
-    out.push(ccIndex === -1 ? XX_INVALID : answers[ccIndex * 2]);
+    out += ccIndex === -1 ? XX_INVALID : answers[ccIndex * 2];
     continue;
   }
   acc = (acc * POW10[chunkDigits] + chunk) % 97;
   const tail = (headA * 100 + headB) * 100 + checkDigits;
   const valid = (acc * 1000000 + tail) % 97 === 1;
-  out.push(answers[ccIndex * 2 + (valid ? 1 : 0)]);
+  out += answers[ccIndex * 2 + (valid ? 1 : 0)];
 }
 
-writeFileSync(join(outputDir, fileName.replace(/\.in$/, ".out")), out.join(""));
+writeFileSync(join(outputDir, fileName.replace(/\.in$/, ".out")), out);
